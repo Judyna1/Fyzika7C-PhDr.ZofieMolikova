@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kapaliny – Fyzika 7. třída</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0d1b2a;
+      --deep: #1a2e44;
+      --water: #2a7fb5;
+      --foam: #a8d8ea;
+      --mist: #e8f4f8;
+      --accent: #e8a838;
+      --white: #fdfefe;
+      --correct: #2e7d52;
+      --wrong: #c0392b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--mist);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--ink) 0%, var(--deep) 55%, #1a4a6e 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 110%, rgba(42,127,181,0.35) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 80% 20%, rgba(168,216,234,0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .bubbles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(168,216,234,0.25);
+      animation: rise linear infinite;
+    }
+
+    @keyframes rise {
+      0%   { transform: translateY(110vh) scale(0.8); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+    }
+
+    .hero-label {
+      font-family: 'Source Serif 4', serif;
+      font-weight: 300;
+      font-size: 1.05rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--foam);
+      opacity: 0.8;
+      margin-bottom: 1.2rem;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(3rem, 10vw, 7rem);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 1rem;
+      animation: fadeUp 0.9s 0.15s ease both;
+    }
+
+    .hero h1 span { color: var(--foam); }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: rgba(232,244,248,0.75);
+      max-width: 520px;
+      line-height: 1.6;
+      animation: fadeUp 0.9s 0.3s ease both;
+    }
+
+    .hero-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 2.5rem;
+      justify-content: center;
+      animation: fadeUp 0.9s 0.45s ease both;
+    }
+
+    .hero-nav a {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--white);
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-family: 'Source Serif 4', serif;
+      transition: background 0.25s, border-color 0.25s;
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-nav a:hover {
+      background: rgba(42,127,181,0.4);
+      border-color: var(--foam);
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      color: rgba(255,255,255,0.4);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      animation: fadeUp 1s 0.8s ease both;
+    }
+
+    .scroll-arrow {
+      width: 20px;
+      height: 20px;
+      border-right: 2px solid rgba(255,255,255,0.3);
+      border-bottom: 2px solid rgba(255,255,255,0.3);
+      transform: rotate(45deg);
+      animation: bounce 1.8s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: rotate(45deg) translateY(0); }
+      50% { transform: rotate(45deg) translateY(5px); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ── SECTION ── */
+    .section {
+      padding: 5rem 0 3rem;
+    }
+
+    .section + .section {
+      border-top: 1px solid rgba(42,127,181,0.15);
+    }
+
+    .section-tag {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--water);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      color: var(--deep);
+      margin-bottom: 1.5rem;
+      line-height: 1.15;
+    }
+
+    .prose p {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: #2c3e50;
+      margin-bottom: 1.1rem;
+    }
+
+    .prose p:last-child { margin-bottom: 0; }
+
+    /* ── HIGHLIGHT BOX ── */
+    .highlight {
+      background: linear-gradient(135deg, #eaf6fb 0%, #d4edf7 100%);
+      border-left: 4px solid var(--water);
+      border-radius: 0 12px 12px 0;
+      padding: 1.2rem 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .highlight strong {
+      color: var(--deep);
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+    }
+
+    /* ── CARDS ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 1.4rem;
+      box-shadow: 0 2px 12px rgba(42,127,181,0.08);
+      border: 1px solid rgba(42,127,181,0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(42,127,181,0.14);
+    }
+
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      color: var(--deep);
+      margin-bottom: 0.4rem;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #546e7a;
+    }
+
+    /* ── FIGURE ── */
+    .figure {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 2rem;
+      margin: 2rem 0;
+      text-align: center;
+      box-shadow: 0 2px 16px rgba(42,127,181,0.08);
+      border: 1px solid rgba(42,127,181,0.1);
+    }
+
+    .figure svg { max-width: 100%; }
+
+    .figure figcaption {
+      margin-top: 1rem;
+      font-size: 0.88rem;
+      color: #78909c;
+      font-style: italic;
+    }
+
+    /* ── EXAMPLE LIST ── */
+    .ex-list {
+      list-style: none;
+      margin: 1rem 0;
+    }
+
+    .ex-list li {
+      padding: 0.6rem 0 0.6rem 2rem;
+      position: relative;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #2c3e50;
+      border-bottom: 1px solid rgba(42,127,181,0.08);
+    }
+
+    .ex-list li::before {
+      content: '💧';
+      position: absolute;
+      left: 0;
+      top: 0.6rem;
+      font-size: 0.85rem;
+    }
+
+    /* ── QUIZ ── */
+    #quiz-section {
+      background: linear-gradient(160deg, var(--ink) 0%, var(--deep) 100%);
+      padding: 5rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #quiz-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 40% at 50% 100%, rgba(42,127,181,0.25) 0%, transparent 70%);
+    }
+
+    #quiz-section .section-tag { color: var(--foam); }
+    #quiz-section h2 { color: var(--white); }
+
+    .quiz-wrap { position: relative; z-index: 1; }
+
+    .quiz-progress {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 2rem;
+    }
+
+    .quiz-progress-dot {
+      height: 4px;
+      flex: 1;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.15);
+      transition: background 0.4s;
+    }
+
+    .quiz-progress-dot.done { background: var(--foam); }
+    .quiz-progress-dot.active { background: var(--accent); }
+
+    .question-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .q-number {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--foam);
+      opacity: 0.7;
+      margin-bottom: 0.5rem;
+    }
+
+    .q-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.1rem, 3vw, 1.4rem);
+      color: var(--white);
+      line-height: 1.4;
+      margin-bottom: 1.5rem;
+    }
+
+    .options {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .opt-btn {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      color: rgba(255,255,255,0.88);
+      font-family: 'Source Serif 4', serif;
+      font-size: 1rem;
+      padding: 0.9rem 1.2rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: rgba(42,127,181,0.3);
+      border-color: var(--foam);
+      transform: translateX(4px);
+    }
+
+    .opt-btn.correct {
+      background: rgba(46,125,82,0.35);
+      border-color: #4caf50;
+      color: #a5d6a7;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(192,57,43,0.3);
+      border-color: #ef5350;
+      color: #ef9a9a;
+    }
+
+    .feedback {
+      margin-top: 1.2rem;
+      padding: 0.9rem 1.2rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.correct { background: rgba(46,125,82,0.25); color: #a5d6a7; border: 1px solid rgba(76,175,80,0.3); }
+    .feedback.wrong   { background: rgba(192,57,43,0.2);  color: #ef9a9a;  border: 1px solid rgba(239,83,80,0.3); }
+
+    .next-btn {
+      margin-top: 1.5rem;
+      background: var(--water);
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      padding: 0.75rem 2rem;
+      font-family: 'Source Serif 4', serif;
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .next-btn:hover { background: #1a6a9a; transform: translateX(3px); }
+    .next-btn.show { display: inline-block; }
+
+    .score-card {
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+
+    .score-num {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(4rem, 15vw, 8rem);
+      color: var(--foam);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .score-label {
+      color: rgba(255,255,255,0.6);
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+    }
+
+    .score-msg {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--white);
+      margin-bottom: 2rem;
+    }
+
+    .restart-btn {
+      background: var(--accent);
+      color: var(--ink);
+      border: none;
+      border-radius: 999px;
+      padding: 0.85rem 2.5rem;
+      font-family: 'Source Serif 4', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .restart-btn:hover { background: #f0b94a; transform: scale(1.04); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,0.3);
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.85rem;
+    }
+
+    /* ── REVEAL ON SCROLL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="bubbles" id="bubbles"></div>
+  <div class="hero-label" style="text-transform:none;letter-spacing:0.25em;">FYZIKA · 67. TŘÍDA · PhDr. ŽOFIE MOLÍKOVÁ</div>
+  <h1><span>Kapa</span>liny</h1>
+  <p class="hero-sub">Přehled učiva ke zkoušení – od vlastností kapaliny přes povrchové napětí až po kapilární jevy.</p>
+  <nav class="hero-nav">
+    <a href="#co-je">Co je kapalina</a>
+    <a href="#spojene">Spojené nádoby</a>
+    <a href="#povrch">Povrchové napětí</a>
+    <a href="#kapilary">Kapilární jevy</a>
+    <a href="#quiz-section">Test znalostí</a>
+  </nav>
+  <div class="scroll-hint">
+    <span>Scrolluj</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- CO JE KAPALINA -->
+  <section class="section" id="co-je">
+    <div class="container">
+      <div class="reveal">
+        <p class="section-tag">01 · Základy</p>
+        <h2>Co je kapalina?</h2>
+      </div>
+      <div class="prose reveal">
+        <p>Kapalina je jedno ze tří základních skupenství látky – vedle pevné látky a plynu. Kapaliny mají <strong>stálý objem</strong>, ale <strong>nemají stálý tvar</strong> – přizpůsobují se tvaru nádoby, do které jsou vloženy.</p>
+
+        <div class="highlight">
+          <strong>Klíčová definice:</strong><br>
+          Kapalina je látka, jejíž částice (molekuly) jsou velmi těsně u sebe, ale mohou se volně pohybovat. Proto si kapalina zachovává objem, ale může libovolně měnit tvar.
+        </div>
+
+        <p>Základní vlastnosti kapaliny jsou tři – shrnuté v kartách níže.</p>
+      </div>
+
+      <div class="cards reveal">
+        <div class="card">
+          <div class="card-icon">📦</div>
+          <h3>Stálý objem</h3>
+          <p>Objem kapaliny se při přelití do jiné nádoby nemění. Litr vody zůstane litrem bez ohledu na tvar nádoby.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🫧</div>
+          <h3>Proměnný tvar</h3>
+          <p>Kapalina zaujme tvar nádoby, ve které se nachází – přizpůsobuje se svému okolí.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔬</div>
+          <h3>Molekulová stavba</h3>
+          <p>Molekuly kapaliny jsou blízko u sebe, ale nejsou pevně vázány v mřížce jako v pevné látce – mohou se pohybovat.</p>
+        </div>
+      </div>
+
+      <div class="prose reveal">
+        <p>Kapaliny se liší od pevných látek tím, že nemají pevný tvar, a od plynů tím, že mají pevný objem a nejdou snadno stlačit (jsou prakticky <strong>nestlačitelné</strong>).</p>
+
+        <p>Příklady kapalin z běžného života:</p>
+        <ul class="ex-list">
+          <li>Voda – nejběžnější kapalina na Zemi</li>
+          <li>Rtuť – kapalný kov při pokojové teplotě</li>
+          <li>Olej, benzín, alkohol</li>
+          <li>Roztavené kovy (např. lava nebo roztavené železo)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPOJENÉ NÁDOBY -->
+  <section class="section" id="spojene">
+    <div class="container">
+      <div class="reveal">
+        <p class="section-tag">02 · Spojené nádoby</p>
+        <h2>Zákon spojených nádob</h2>
+      </div>
+
+      <div class="prose reveal">
+        <p>Jsou-li dvě nebo více nádob různého tvaru propojeny, a naplníme-li je stejnou kapalinou, hladina se ve všech nádobách ustálí na <strong>stejné výšce</strong> – a to bez ohledu na tvar nebo šířku nádob.</p>
+
+        <div class="highlight">
+          <strong>Zákon spojených nádob:</strong><br>
+          Ve spojených nádobách naplněných stejnorodou kapalinou je hladina ve všech nádobách ve stejné výšce.
+        </div>
+      </div>
+
+      <figure class="figure reveal">
+        <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg" width="420" height="200">
+          <!-- Levá nádoba (úzká) -->
+          <rect x="60" y="40" width="50" height="130" rx="4" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+          <!-- Pravá nádoba (široká) -->
+          <rect x="210" y="60" width="120" height="110" rx="4" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+          <!-- Propojovací trubka -->
+          <rect x="110" y="148" width="100" height="14" rx="2" fill="#1a4a6e" opacity="0.2" stroke="#1a4a6e" stroke-width="1.5"/>
+          <!-- Voda v levé nádobě -->
+          <rect x="61" y="100" width="48" height="70" rx="2" fill="rgba(42,127,181,0.45)"/>
+          <!-- Voda v propojovací trubce -->
+          <rect x="111" y="148" width="98" height="12" fill="rgba(42,127,181,0.45)"/>
+          <!-- Voda v pravé nádobě -->
+          <rect x="211" y="100" width="118" height="69" rx="2" fill="rgba(42,127,181,0.45)"/>
+          <!-- Hladina čára -->
+          <line x1="50" y1="100" x2="350" y2="100" stroke="#2a7fb5" stroke-width="1.5" stroke-dasharray="6,4"/>
+          <text x="355" y="104" fill="#2a7fb5" font-size="12" font-family="serif">stejná výška</text>
+          <!-- Popisky -->
+          <text x="85" y="185" text-anchor="middle" font-size="11" fill="#546e7a" font-family="serif">úzká nádoba</text>
+          <text x="270" y="185" text-anchor="middle" font-size="11" fill="#546e7a" font-family="serif">široká nádoba</text>
+        </svg>
+        <figcaption>Hladina se ustálí na stejné výšce bez ohledu na tvar nádob.</figcaption>
+      </figure>
+
+      <div class="prose reveal">
+        <p>Tento zákon platí proto, že kapalina v propojovacích trubkách přenáší tlak rovnoměrně do všech stran (Pascalův zákon). Pokud by byla hladina v jedné nádobě výše, tlak v dolní části by byl větší a kapalina by tekla do druhé nádoby, dokud se hladiny nevyrovnají.</p>
+
+        <div class="highlight">
+          <strong>Spádový vodovod – praktická aplikace:</strong><br>
+          Spádový vodovod funguje na principu spojených nádob. Voda se čerpá do nádrže umístěné na kopci a odtud teče do domů potrubím. Hladina vody v domácích kohoutcích nikdy nepřekročí výšku nádrže na kopci.
+        </div>
+
+        <p>Zákon spojených nádob využíváme v praxi například při:</p>
+        <ul class="ex-list">
+          <li>Vodovodním potrubí a spádových vodovodech</li>
+          <li>Vodováze – nářadí pro zjišťování vodorovné polohy</li>
+          <li>Hydraulickém zvedáku (nůžkový zvedák v autoservisu)</li>
+          <li>Přehradách a zdymadlech</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- POVRCHOVÉ NAPĚTÍ -->
+  <section class="section" id="povrch">
+    <div class="container">
+      <div class="reveal">
+        <p class="section-tag">03 · Povrchové napětí</p>
+        <h2>Povrchové napětí kapalin</h2>
+      </div>
+
+      <div class="prose reveal">
+        <p>Na hladině kapaliny působí na molekuly jiné síly než uvnitř kapaliny. Molekuly uvnitř jsou přitahovány ze všech stran rovnoměrně. Molekuly na povrchu jsou přitahovány pouze z boků a zdola – z vrchu nepůsobí žádné sousední molekuly kapaliny.</p>
+
+        <p>Výsledkem tohoto nerovnoměrného přitahování je, že povrch kapaliny se chová jako napnutá blanka – tato vlastnost se nazývá <strong>povrchové napětí</strong>.</p>
+
+        <div class="highlight">
+          <strong>Povrchové napětí</strong> je síla, která působí na povrch kapaliny a způsobuje, že se povrch chová jako pružná blanka. Kapalina se snaží mít co nejmenší povrch – proto mají kapky kulový tvar.
+        </div>
+      </div>
+
+      <div class="cards reveal">
+        <div class="card">
+          <div class="card-icon">🫧</div>
+          <h3>Kulový tvar kapky</h3>
+          <p>Kapka vody je kulatá, protože koule má ze všech těles nejmenší povrch při stejném objemu.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🪲</div>
+          <h3>Vodní brouk</h3>
+          <p>Lehký hmyz (vodoměrka) může chodit po hladině díky povrchovému napětí – blanka vody ho unese.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🪙</div>
+          <h3>Mince na vodě</h3>
+          <p>Lehká mince opatrně položená na hladinu může „plavat" díky povrchovému napětí, i když je hustší než voda.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧼</div>
+          <h3>Mýdlové bubliny</h3>
+          <p>Mýdlo snižuje povrchové napětí vody – proto se dá z mýdlové vody nafouknout velká bublina.</p>
+        </div>
+      </div>
+
+      <div class="prose reveal">
+        <p>Povrchové napětí lze snížit přidáním povrchově aktivních látek – detergentů (saponátů, mýdla). Proto prací prostředky pomáhají vodě lépe proniknout do tkaniny a vyprat špínu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- KAPILÁRNÍ JEVY -->
+  <section class="section" id="kapilary">
+    <div class="container">
+      <div class="reveal">
+        <p class="section-tag">04 · Kapilární jevy</p>
+        <h2>Kapilární elevace a deprese</h2>
+      </div>
+
+      <div class="prose reveal">
+        <p>Kapiláry jsou velmi tenké trubičky. Pokud do takové trubičky ponoříme, stane se něco zajímavého – hladina kapaliny v trubičce se buď <strong>zvedne</strong> (elevace), nebo <strong>poklesne</strong> (deprese) oproti hladině v okolní nádobě.</p>
+      </div>
+
+      <figure class="figure reveal">
+        <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" width="360" height="220">
+          <!-- Nádoba -->
+          <rect x="20" y="80" width="320" height="120" rx="4" fill="rgba(42,127,181,0.15)" stroke="#1a4a6e" stroke-width="1.5"/>
+          <!-- Hladina vody v nádobě -->
+          <rect x="21" y="80" width="318" height="50" rx="3" fill="rgba(42,127,181,0.35)"/>
+          <!-- Kapilára 1 – elevace (voda) -->
+          <rect x="80" y="20" width="30" height="140" rx="4" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+          <rect x="82" y="38" width="26" height="92" rx="2" fill="rgba(42,127,181,0.6)"/>
+          <!-- meniskus elevace -->
+          <path d="M82,38 Q95,30 108,38" fill="rgba(42,127,181,0.6)" stroke="none"/>
+          <text x="95" y="18" text-anchor="middle" font-size="11" fill="#1a4a6e" font-family="serif" font-weight="bold">elevace</text>
+          <text x="95" y="170" text-anchor="middle" font-size="10" fill="#546e7a" font-family="serif">(voda, sklo)</text>
+          <!-- Kapilára 2 – deprese (rtuť) -->
+          <rect x="230" y="20" width="30" height="140" rx="4" fill="none" stroke="#1a4a6e" stroke-width="2"/>
+          <rect x="232" y="68" width="26" height="62" rx="2" fill="rgba(150,150,170,0.7)"/>
+          <!-- meniskus deprese -->
+          <path d="M232,68 Q245,76 258,68" fill="rgba(150,150,170,0.7)" stroke="none"/>
+          <text x="245" y="18" text-anchor="middle" font-size="11" fill="#1a4a6e" font-family="serif" font-weight="bold">deprese</text>
+          <text x="245" y="170" text-anchor="middle" font-size="10" fill="#546e7a" font-family="serif">(rtuť, sklo)</text>
+          <!-- reference line -->
+          <line x1="20" y1="80" x2="340" y2="80" stroke="#2a7fb5" stroke-dasharray="5,4" stroke-width="1.2"/>
+        </svg>
+        <figcaption>Vlevo: kapilární elevace vody ve skleněné trubičce. Vpravo: kapilární deprese rtuti.</figcaption>
+      </figure>
+
+      <div class="cards reveal">
+        <div class="card">
+          <div class="card-icon">⬆️</div>
+          <h3>Kapilární elevace</h3>
+          <p>Kapalina stoupá v kapiláře nad úroveň okolní hladiny. Nastává, pokud kapalina <em>smáčí</em> stěny trubičky (např. voda ve skle). Čím tenčí trubička, tím výše kapalina stoupá.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⬇️</div>
+          <h3>Kapilární deprese</h3>
+          <p>Kapalina klesá v kapiláře pod úroveň okolní hladiny. Nastává, pokud kapalina <em>nesmáčí</em> stěny trubičky (např. rtuť ve skle).</p>
+        </div>
+      </div>
+
+      <div class="prose reveal">
+        <p>Kapilární jevy hrají důležitou roli v přírodě i v každodenním životě:</p>
+        <ul class="ex-list">
+          <li>Vzlínání vody kořeny a stonky rostlin – voda putuje kapilárami v rostlinných pletivech</li>
+          <li>Savost papírových utěrek a ručníků – voda je nasávána drobnými kapilárami v papíru</li>
+          <li>Knot svíčky – vosk stoupá knůtem díky kapilárnímu jevu</li>
+          <li>Vzlínání vody ve zdivu – problém vlhkých zdí starých domů</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- QUIZ -->
+<section id="quiz-section">
+  <div class="container quiz-wrap">
+    <p class="section-tag">05 · Procvičení</p>
+    <h2>Test znalostí</h2>
+    <div id="quiz-container"></div>
+  </div>
+</section>
+
+<footer>
+  <p>Fyzika · 7. třída · Kapaliny &nbsp;·&nbsp; Připraveno pro výuku</p>
+</footer>
+
+<script>
+  /* ── Bubbles ── */
+  const bubblesEl = document.getElementById('bubbles');
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 20 + Math.random() * 60;
+    b.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      animation-duration:${8+Math.random()*12}s;
+      animation-delay:${-Math.random()*15}s;
+    `;
+    bubblesEl.appendChild(b);
+  }
+
+  /* ── Scroll reveal ── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  /* ── QUIZ ── */
+  const questions = [
+    {
+      q: "Která z následujících vlastností charakterizuje kapalinu?",
+      opts: ["Stálý tvar i objem", "Stálý objem, ale proměnný tvar", "Proměnný tvar i objem", "Stálý tvar, ale proměnný objem"],
+      correct: 1,
+      explanation: "Kapalina má stálý objem, ale mění tvar podle nádoby. To ji odlišuje od pevné látky (stálý tvar) i plynu (proměnný objem)."
+    },
+    {
+      q: "Proč mají kapky vody kulový tvar?",
+      opts: ["Protože voda je těžká", "Kvůli gravitaci", "Povrchové napětí minimalizuje povrch – koule má nejmenší povrch při daném objemu", "Protože voda je průhledná"],
+      correct: 2,
+      explanation: "Povrchové napětí způsobuje, že se kapalina snaží mít co nejmenší povrch. Koule je těleso s nejmenším povrchem při stejném objemu."
+    },
+    {
+      q: "Ve spojených nádobách naplněných stejnou kapalinou je hladina...",
+      opts: ["Vždy v širší nádobě výše", "Vždy v užší nádobě výše", "Vždy na stejné výšce ve všech nádobách", "Závisí na teplotě kapaliny"],
+      correct: 2,
+      explanation: "Zákon spojených nádob říká, že hladina stejnorodé kapaliny se ustálí na stejné výšce ve všech propojených nádobách, bez ohledu na jejich tvar."
+    },
+    {
+      q: "Kapilární elevace nastává, když kapalina...",
+      opts: ["Nesmáčí stěny trubičky", "Smáčí stěny trubičky", "Je hustší než rtuť", "Je zahřátá"],
+      correct: 1,
+      explanation: "Elevace (stoupání) nastává, pokud kapalina smáčí stěny kapiláry – např. voda ve skleněné trubičce. Rtuť sklo nesmáčí, proto klesá (deprese)."
+    },
+    {
+      q: "Spádový vodovod je příkladem využití...",
+      opts: ["Povrchového napětí", "Kapilárního jevu", "Zákona spojených nádob", "Odparu kapalin"],
+      correct: 2,
+      explanation: "Spádový vodovod funguje na principu spojených nádob. Voda z nádrže na kopci teče potrubím do domů – hladina se vyrovnává se zásobníkovou nádrží."
+    },
+    {
+      q: "Mýdlo přidané do vody...",
+      opts: ["Zvyšuje povrchové napětí", "Nemění povrchové napětí", "Snižuje povrchové napětí", "Zvyšuje hustotu vody"],
+      correct: 2,
+      explanation: "Mýdlo (a jiné detergenty) jsou povrchově aktivní látky – snižují povrchové napětí vody. Proto se dají nafouknout velké mýdlové bubliny a prací prostředky lépe pronikají do tkaniny."
+    },
+    {
+      q: "Vzlínání vody ve stonku rostliny je příkladem...",
+      opts: ["Zákona spojených nádob", "Kapilárního jevu", "Povrchového napětí na hladině", "Odparu"],
+      correct: 1,
+      explanation: "Stonek rostliny obsahuje drobné kapilární trubičky (cévy). Voda v nich stoupá díky kapilárnímu jevu – elevaci."
+    },
+    {
+      q: "Kapaliny jsou oproti plynům...",
+      opts: ["Snadno stlačitelné", "Prakticky nestlačitelné", "Vždy teplejší", "Lehčí než plyny"],
+      correct: 1,
+      explanation: "Molekuly kapaliny jsou velmi blízko u sebe, proto kapaliny prakticky nelze stlačit. Plyny naopak stlačit lze snadno, protože mezi jejich molekulami jsou velké mezery."
+    },
+    {
+      q: "Kapilární deprese (pokles hladiny v kapiláře) nastává u rtuti ve skle proto, že...",
+      opts: ["Rtuť je příliš těžká", "Rtuť je kapalný kov", "Rtuť nesmáčí skleněné stěny kapiláry", "Rtuť má nízkou teplotu varu"],
+      correct: 2,
+      explanation: "Kapilární deprese nastává, protože rtuť nesmáčí sklo – přilnavost rtuti ke sklu je menší než soudržnost rtuti samotné. Hladina proto klesne pod úroveň okolní nádoby."
+    },
+    {
+      q: "Vodováha (libela) využívá principu...",
+      opts: ["Povrchového napětí", "Kapilárního jevu", "Spojených nádob", "Odparu kapalin"],
+      correct: 2,
+      explanation: "Vodováha funguje na principu spojených nádob – hladina kapaliny (vzduchová bublinka) se vždy vyrovnává do vodorovné polohy. Pokud je bublinka uprostřed, je podložka rovná."
+    },
+    {
+      q: "Čím tenčí je kapilára, tím kapalina v ní...",
+      opts: ["Stoupá méně", "Stoupá více", "Nestoupá vůbec", "Klesá vždy níže"],
+      correct: 1,
+      explanation: "Platí přímá úměra – čím tenčí trubička, tím vyšší je kapilární elevace. Proto voda stoupá nejvýše v nejtenčích kapilárách, například v rostlinných pletivech."
+    },
+    {
+      q: "Která látka je příkladem kapaliny při pokojové teplotě?",
+      opts: ["Železo", "Led", "Rtuť", "Vzduch"],
+      correct: 2,
+      explanation: "Rtuť je jediný kov, který je při pokojové teplotě v kapalném skupenství. Železo a led jsou pevné látky, vzduch je plyn."
+    },
+    {
+      q: "Co se stane s hladinou kapaliny ve spojených nádobách, když do jedné nádoby přidáme kapalinu?",
+      opts: ["Hladina stoupne jen v té nádobě", "Hladina stoupne ve všech nádobách stejně", "Hladina v ostatních nádobách klesne", "Nic se nestane"],
+      correct: 1,
+      explanation: "Zákon spojených nádob platí stále – i po přidání kapaliny se hladina vyrovná ve všech nádobách na stejnou výšku."
+    },
+    {
+      q: "Proč vodoměrka (vodní brouk) neutonout a chodí po hladině vody?",
+      opts: ["Protože je lehčí než voda", "Protože má speciální nožičky odpuzující vodu", "Protože ji nese povrchové napětí vody", "Protože voda je pod ní zmrzlá"],
+      correct: 2,
+      explanation: "Vodoměrka je tak lehká, že ji unese povrchové napětí vody – hladina se pod ní prohne jako napnutá blanka, ale nepustí ji dovnitř."
+    },
+    {
+      q: "Kapaliny jsou na rozdíl od pevných látek...",
+      opts: ["Vždy průhledné", "Tvarovatelné – přizpůsobují tvar nádobě", "Lehčí než vzduch", "Vždy bezbarvé"],
+      correct: 1,
+      explanation: "Základní rozdíl mezi kapalinou a pevnou látkou je ten, že kapalina nemá vlastní tvar – přizpůsobí se tvaru nádoby. Pevná látka si svůj tvar zachovává."
+    },
+    {
+      q: "Savost papírového ručníku je způsobena...",
+      opts: ["Povrchovým napětím papíru", "Kapilárním jevem – voda nasávána drobnými kapilárami v papíru", "Tím, že papír je lehčí než voda", "Zákonem spojených nádob"],
+      correct: 1,
+      explanation: "Papírový ručník obsahuje miliony drobných vláken, mezi kterými vznikají kapiláry. Voda je do nich nasávána kapilárním jevem – elevací."
+    },
+    {
+      q: "Co se stane, když do jedné ze spojených nádob přidáme jinou kapalinu (např. olej místo vody)?",
+      opts: ["Hladiny se vyrovnají jako vždy", "Zákon spojených nádob přestane platit – hladiny budou v různých výškách", "Olej okamžitě zmizí", "Nádoby prasknou"],
+      correct: 1,
+      explanation: "Zákon spojených nádob platí pouze pro stejnorodou kapalinu. Pokud jsou v nádobách různé kapaliny (např. voda a olej), hladiny se nevyrovnají – každá kapalina má jinou hustotu."
+    },
+    {
+      q: "Proč se na pánvi s vodou tvoří kapky a voda se neroztéká do tenké vrstvy?",
+      opts: ["Protože voda je těžká", "Protože povrchové napětí drží vodu pohromadě a minimalizuje povrch", "Protože pánev je studená", "Protože voda nemá vlastní tvar"],
+      correct: 1,
+      explanation: "Povrchové napětí způsobuje, že se kapalina snaží zaujmout co nejmenší povrch. Proto se voda shlukuje do kapek místo aby se roztékala do tenké vrstvy."
+    },
+    {
+      q: "Proč knot svíčky přivádí roztavený vosk až k plameni?",
+      opts: ["Protože vosk je lehký a stoupá sám", "Díky kapilárnímu jevu – vosk stoupá drobnými vlákny knotu", "Protože knot je zahřátý", "Díky povrchovému napětí vosku na vzduchu"],
+      correct: 1,
+      explanation: "Knot svíčky je tvořen tenkými vlákny, která fungují jako kapiláry. Roztavený vosk jimi stoupá nahoru ke plameni díky kapilárnímu jevu – přesně jako voda ve stonku rostliny."
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  function renderQuestion() {
+    const container = document.getElementById('quiz-container');
+    if (current >= questions.length) {
+      renderScore(container);
+      return;
+    }
+    answered = false;
+    const q = questions[current];
+    const progress = questions.map((_, i) => {
+      let cls = 'quiz-progress-dot';
+      if (i < current) cls += ' done';
+      if (i === current) cls += ' active';
+      return `<div class="${cls}"></div>`;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="quiz-progress">${progress}</div>
+      <div class="question-card">
+        <div class="q-number">Otázka ${current + 1} z ${questions.length}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="options">
+          ${q.opts.map((o, i) => `<button class="opt-btn" onclick="answer(${i})">${o}</button>`).join('')}
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQ()">
+          ${current + 1 < questions.length ? 'Další otázka →' : 'Zobrazit výsledek →'}
+        </button>
+      </div>
+    `;
+  }
+
+  function answer(idx) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    const btns = document.querySelectorAll('.opt-btn');
+    btns.forEach(b => b.disabled = true);
+    const feedback = document.getElementById('feedback');
+    const nextBtn = document.getElementById('next-btn');
+
+    if (idx === q.correct) {
+      score++;
+      btns[idx].classList.add('correct');
+      feedback.textContent = '✓ Správně! ' + q.explanation;
+      feedback.className = 'feedback correct show';
+    } else {
+      btns[idx].classList.add('wrong');
+      btns[q.correct].classList.add('correct');
+      feedback.textContent = '✗ Špatně. ' + q.explanation;
+      feedback.className = 'feedback wrong show';
+    }
+    nextBtn.classList.add('show');
+  }
+
+  function nextQ() {
+    current++;
+    renderQuestion();
+  }
+
+  function renderScore(container) {
+    const pct = Math.round(score / questions.length * 100);
+    let msg = pct >= 90 ? '🏆 Výborně! Zvládl jsi učivo na jedničku.' :
+              pct >= 70 ? '👍 Dobře! Ještě trochu zopakovat a bude to perfektní.' :
+              pct >= 50 ? '📚 Ujde to – doporučuji si znovu projít slabší témata.' :
+                          '🔄 Nevzdávej to! Projdi si učivo ještě jednou a zkus to znovu.';
+    container.innerHTML = `
+      <div class="question-card score-card">
+        <div class="score-num">${score}/${questions.length}</div>
+        <div class="score-label">${pct} % správných odpovědí</div>
+        <div class="score-msg">${msg}</div>
+        <button class="restart-btn" onclick="restart()">Zopakovat test</button>
+      </div>
+    `;
+  }
+
+  function restart() {
+    current = 0;
+    score = 0;
+    renderQuestion();
+  }
+
+  renderQuestion();
+</script>
+</body>
+</html>
